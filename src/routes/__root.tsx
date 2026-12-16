@@ -94,9 +94,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "preload", href: "/fonts/nix-800.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: "/fonts/nix-500.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
+      { rel: "preload", href: `${import.meta.env.BASE_URL}fonts/nix-800.woff2`, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: `${import.meta.env.BASE_URL}fonts/nix-500.woff2`, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
     // Dark is the default; apply a saved light choice before the first paint.
     scripts: [

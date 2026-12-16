@@ -31,7 +31,7 @@ export type Category = {
 };
 
 function shot(slug: string, n: number, w: number, h: number, alt: string, sm = false): Shot {
-  const base = `/work/${slug}-${n}`;
+  const base = `${import.meta.env.BASE_URL}work/${slug}-${n}`;
   return sm ? { src: `${base}.webp`, sm: `${base}-sm.webp`, w, h, alt } : { src: `${base}.webp`, w, h, alt };
 }
 
@@ -41,7 +41,7 @@ export const profile = {
   roleFa: "طراح گرافیک و موشن‌دیزاینر",
   roleEn: "Graphic & Motion Designer",
   born: "متولد ۱۳۸۴",
-  portrait: "/work/portrait.webp",
+  portrait: `${import.meta.env.BASE_URL}work/portrait.webp`,
   bio: "طراح گرافیک و موشن‌دیزاینر با تمرکز بر خلق هویت بصری، تایپوگرافی و روایت‌گری دیجیتال. با سابقه فعالیت حرفه‌ای از سال ۱۴۰۲، سابقه تهیه و تدوین پادکست پرمخاطب «مونامی» با بیش از ۱۵۰ هزار شنونده و همکاری در اجرای پروژه‌های بصری در «مسد استودیو»، بر پیوند میان منطق مفهومی و اجرای دقیق بصری تمرکز دارم. هدف من تبدیل ایده‌های استراتژیک برندها به تجربه‌های بصری ماندگار، مینیمال و اثرگذار است.",
   telegram: "https://t.me/zakariyaakrami",
   telegramHandle: "@zakariyaakrami",
