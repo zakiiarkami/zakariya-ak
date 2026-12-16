@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All site content (profile, timeline, projects, image paths) lives in `src/data/portfolio.ts`; components read from it. Why: adding or editing a project must not need layout changes.
+- Fonts and media are plain files under `public/fonts` and `public/work`, not CDN asset pointers. Why: the owner will also host the site on other servers, where Lovable asset URLs do not resolve.
+- The page is one right-to-left horizontal row (`src/components/site/scroll.tsx`); scroll-linked effects subscribe through `useScrollFrame`, not window scroll. Why: the window itself never scrolls.
+- A project opens as an overlay driven by the `project` search param on `/`. Why: every project needs a shareable link without leaving the page.
+- Dark is the default theme; `.dark` on `<html>` is removed by an inline head script when the visitor saved light. Why: avoids a colour flash on load.

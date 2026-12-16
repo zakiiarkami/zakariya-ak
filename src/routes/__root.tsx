@@ -81,21 +81,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "زکریا اکرمی — طراح گرافیک و موشن‌دیزاینر" },
+      { name: "description", content: "پورتفولیوی زکریا اکرمی، طراح گرافیک و موشن‌دیزاینر." },
+      { name: "author", content: "Zakariya Akrami" },
+      { property: "og:title", content: "زکریا اکرمی — طراح گرافیک و موشن‌دیزاینر" },
+      { property: "og:description", content: "پورتفولیوی زکریا اکرمی، طراح گرافیک و موشن‌دیزاینر." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preload", href: "/fonts/nix-800.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: "/fonts/nix-500.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+    ],
+    // Dark is the default; apply a saved light choice before the first paint.
+    scripts: [
+      {
+        children:
+          "try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -106,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fa" dir="rtl" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
