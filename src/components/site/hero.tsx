@@ -5,7 +5,7 @@ import { profile } from "@/data/portfolio";
 import { startField } from "./hero-field";
 import { Parallax, useSiteScroll } from "./scroll";
 
-const words = ["هویت بصری", "موشن دیزاین", "تایپوگرافی", "کاور پادکست", "صدا", "کاتالوگ", "گرافیک نمایشگاهی"];
+const words = ["هویت بصری", "موشن دیزاین", "تایپوگرافی", "کاور پادکست", "کاتالوگ",];
 
 export function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
