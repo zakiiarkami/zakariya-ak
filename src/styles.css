@@ -240,7 +240,49 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(50%);
+    transform: translateX(var(--marquee-to, 50%));
+  }
+}
+
+/* Left-to-right languages: the strip and the scroll hint move the other way. */
+[dir="ltr"] .marquee {
+  --marquee-to: -50%;
+}
+[dir="ltr"] .nudge {
+  --nudge-to: 10px;
+}
+
+@utility spin-slow {
+  animation: spin-slow 22s linear infinite;
+  transform-origin: center;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A ring that grows out of the play button and fades. */
+@utility pulse-ring {
+  animation: pulse-ring 2.4s ease-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
   }
 }
 
@@ -250,6 +292,6 @@
     transform: translateX(0);
   }
   50% {
-    transform: translateX(-10px);
+    transform: translateX(var(--nudge-to, -10px));
   }
 }

@@ -102,7 +102,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         children:
-          "try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}",
+          "try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}" +
+          // English and Swedish read left to right; set that before the first paint.
+          "try{var l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='sv'){document.documentElement.lang=l;document.documentElement.dir='ltr'}}catch(e){}",
       },
     ],
   }),

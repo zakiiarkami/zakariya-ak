@@ -8,6 +8,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { useLang } from "./lang";
 
 type ScrollApi = {
   /** 0 at the first section, 1 at the last. */
@@ -38,9 +39,10 @@ export function useScrollFrame(fn: () => void) {
 }
 
 /**
- * The page is one right-to-left row. Wheel, trackpad and keys move it sideways with easing;
- * touch uses the browser's own horizontal scrolling. In a right-to-left row scrollLeft runs
- * from 0 (start) down to -(scrollWidth - clientWidth) (end).
+ * The page is one horizontal row that follows the language's direction. Wheel, trackpad and
+ * keys move it sideways with easing; touch uses the browser's own horizontal scrolling. In a
+ * right-to-left row scrollLeft runs from 0 (start) down to -(scrollWidth - clientWidth) (end);
+ * in a left-to-right row it runs up to +(scrollWidth - clientWidth).
  */
 export function HorizontalScroller({ children, chrome }: { children: ReactNode; chrome?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -48,13 +50,15 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
   const listeners = useRef(new Set<() => void>());
   const goRef = useRef<(target: number) => void>(() => {});
   const reduced = useReducedMotion();
+  const { rtl, dir } = useLang();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const sign = rtl ? -1 : 1;
     const s = { target: el.scrollLeft, current: el.scrollLeft, raf: 0, animating: false };
     const max = () => el.scrollWidth - el.clientWidth;
-    const clamp = (v: number) => Math.max(-max(), Math.min(0, v));
+    const clamp = (v: number) => (rtl ? Math.max(-max(), Math.min(0, v)) : Math.max(0, Math.min(max(), v)));
 
     const notify = () => {
       const m = max();
@@ -108,7 +112,7 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // sideways trackpad swipe: native
       e.preventDefault();
       const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-      go(s.target - delta);
+      go(s.target + sign * delta);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -116,10 +120,12 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
       const t = e.target;
       if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       const step = el.clientWidth * 0.6;
-      if (e.key === "ArrowLeft" || e.key === "PageDown" || e.key === "ArrowDown") go(s.target - step);
-      else if (e.key === "ArrowRight" || e.key === "PageUp" || e.key === "ArrowUp") go(s.target + step);
+      const forward = rtl ? "ArrowLeft" : "ArrowRight";
+      const back = rtl ? "ArrowRight" : "ArrowLeft";
+      if (e.key === forward || e.key === "PageDown" || e.key === "ArrowDown") go(s.target + sign * step);
+      else if (e.key === back || e.key === "PageUp" || e.key === "ArrowUp") go(s.target - sign * step);
       else if (e.key === "Home") go(0);
-      else if (e.key === "End") go(-max());
+      else if (e.key === "End") go(sign * max());
       else return;
       e.preventDefault();
     };
@@ -136,7 +142,7 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", notify);
     };
-  }, [progress, reduced]);
+  }, [progress, reduced, rtl]);
 
   const subscribe = useCallback((fn: () => void) => {
     listeners.current.add(fn);
@@ -149,9 +155,10 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
     const el = ref.current;
     const target = document.getElementById(id);
     if (!el || !target) return;
-    const delta = target.getBoundingClientRect().right - el.getBoundingClientRect().right;
+    const edge = rtl ? "right" : "left";
+    const delta = target.getBoundingClientRect()[edge] - el.getBoundingClientRect()[edge];
     goRef.current(el.scrollLeft + delta);
-  }, []);
+  }, [rtl]);
 
   const api = useMemo(() => ({ progress, subscribe, scrollToId }), [progress, subscribe, scrollToId]);
 
@@ -161,12 +168,23 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
       <div
         ref={ref}
         data-testid="scroller"
+        dir={dir}
         className="no-scrollbar h-dvh w-full overflow-x-auto overflow-y-hidden overscroll-contain"
       >
         <main className="flex h-full w-max items-stretch">{children}</main>
       </div>
     </ScrollContext.Provider>
   );
+}
+
+/**
+ * How far a parallax layer sits from its resting place. p is the layer's distance from the
+ * screen centre in screen widths. The shift shrinks with the screen, so on a phone a title
+ * never travels further than the gap that separates it from the section before it.
+ */
+export function parallaxShift(p: number, amount: number, viewportWidth: number): number {
+  const scale = Math.min(1, viewportWidth / 1280);
+  return Math.max(-1.5, Math.min(1.5, p)) * amount * scale;
 }
 
 /** Shifts its content sideways as it crosses the screen, for a sense of depth. */
@@ -188,7 +206,7 @@ export function Parallax({
     const r = el.getBoundingClientRect();
     const vw = window.innerWidth;
     const p = (r.left + r.width / 2 - vw / 2) / vw;
-    x.set(Math.max(-1.5, Math.min(1.5, p)) * amount);
+    x.set(parallaxShift(p, amount, vw));
   });
   return (
     <div ref={outer} className={className}>
@@ -263,11 +281,13 @@ export function Unveil({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.05 });
+  const { rtl } = useLang();
+  const hidden = rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
   return (
     <div ref={ref} className={className}>
       <motion.div
-        initial={{ clipPath: "inset(0 0 0 100%)" }}
-        animate={{ clipPath: inView ? "inset(0 0 0 0%)" : "inset(0 0 0 100%)" }}
+        initial={{ clipPath: hidden }}
+        animate={{ clipPath: inView ? "inset(0 0 0 0)" : hidden }}
         transition={{ duration: 1.1, delay, ease }}
       >
         {children}
