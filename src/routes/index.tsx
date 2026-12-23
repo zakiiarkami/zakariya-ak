@@ -7,18 +7,19 @@ import { Hero } from "@/components/site/hero";
 import { ProjectModal } from "@/components/site/project-modal";
 import { HorizontalScroller } from "@/components/site/scroll";
 import { About, Contact, Graphic, MotionWork } from "@/components/site/sections";
+import { LangProvider } from "@/components/site/lang";
+import { resolveLang, ui } from "@/data/i18n";
 import { findProject } from "@/data/portfolio";
 
-const title = "زکریا اکرمی — طراح گرافیک و موشن‌دیزاینر";
-const description =
-  "پورتفولیوی زکریا اکرمی: هویت بصری، کاور پادکست، پوستر، گرافیک نمایشگاهی، کاتالوگ و موشن دیزاین.";
-
 // ?project=<slug> opens that project over the page, so every project has its own link.
-const searchSchema = z.object({ project: z.string().optional() });
+// ?lang=en or ?lang=sv switches the language; Persian needs no param.
+const searchSchema = z.object({ project: z.string().optional(), lang: z.string().optional() });
 
 export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
-  head: () => ({
+  head: ({ match }) => {
+    const { title, description } = ui[resolveLang(match.search.lang)].meta;
+    return {
     meta: [
       { title },
       { name: "description", content: description },
@@ -27,15 +28,19 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-  }),
+    };
+  },
   component: Index,
 });
 
 function Index() {
-  const { project } = Route.useSearch();
+  const { project, lang: rawLang } = Route.useSearch();
+  const lang = resolveLang(rawLang);
   return (
+    <LangProvider lang={lang}>
     <MotionConfig reducedMotion="user">
-      <HorizontalScroller chrome={<Header />}>
+      {/* Remounts per language: the row changes direction and starts again from its first section. */}
+      <HorizontalScroller key={lang} chrome={<Header />}>
         <Hero />
         <About />
         <Graphic />
@@ -45,5 +50,6 @@ function Index() {
       <ProjectModal project={findProject(project)} />
       <Cursor />
     </MotionConfig>
+    </LangProvider>
   );
 }

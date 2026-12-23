@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
+import { useLang } from "./lang";
 
-const labels: Record<string, string> = { view: "مشاهده", play: "پخش" };
 
 /** A circle that trails the mouse; it grows and names the action over works and videos. */
 export function Cursor() {
@@ -9,6 +9,8 @@ export function Cursor() {
   const y = useMotionValue(-100);
   const sx = useSpring(x, { stiffness: 260, damping: 26, mass: 0.6 });
   const sy = useSpring(y, { stiffness: 260, damping: 26, mass: 0.6 });
+  const { ui } = useLang();
+  const labels: Record<string, string> = { view: ui.view, play: ui.play };
   const [mode, setMode] = useState("idle");
   const [enabled, setEnabled] = useState(false);
 
