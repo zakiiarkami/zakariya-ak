@@ -102,7 +102,7 @@ export function startField(
     const o = off.getContext("2d", { willReadFrequently: true });
     if (!o || !size) return false;
     o.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-    o.direction = "rtl";
+    o.direction = getComputedStyle(title).direction === "rtl" ? "rtl" : "ltr";
     o.textAlign = "center";
     o.textBaseline = "middle";
     o.fillStyle = "#000";

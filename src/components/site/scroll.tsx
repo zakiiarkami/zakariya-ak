@@ -183,7 +183,7 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
  * never travels further than the gap that separates it from the section before it.
  */
 export function parallaxShift(p: number, amount: number, viewportWidth: number): number {
-  const scale = Math.min(1, viewportWidth / 1280);
+  const scale = Math.min(1, viewportWidth / 1440);
   return Math.max(-1.5, Math.min(1.5, p)) * amount * scale;
 }
 
