@@ -3,8 +3,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { allProjects, type Project, type Shot } from "@/data/portfolio";
+import { type Project, type Shot } from "@/data/portfolio";
 import { useLang } from "./lang";
+import { usePortfolio } from "./portfolio-context";
+import { ProjectMedia } from "./project-media";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -23,17 +25,9 @@ function StudyImages({ project, indexes, eager = false }: { project: Project; in
           className="min-w-0"
         >
           <div className="flex min-h-0 items-center justify-center overflow-hidden bg-art">
-            <img
-              src={s.src}
-              width={s.w}
-              height={s.h}
-              alt={t(s.alt)}
-              loading={eager ? "eager" : "lazy"}
-              decoding="async"
-              className="h-auto max-h-[85vh] w-auto max-w-full object-contain"
-            />
+            <ProjectMedia shot={s} eager={eager} />
           </div>
-          <figcaption className="mt-3 text-xs text-muted-foreground">{t(s.alt)}</figcaption>
+          <figcaption className="mt-3 text-xs text-muted-foreground">{t(s.caption ?? s.alt)}</figcaption>
         </motion.figure>
       ))}
     </div>
@@ -104,6 +98,7 @@ function Study({ project }: { project: Project }) {
 /** A project opened over the site. Search params keep both the project and the language. */
 export function ProjectModal({ project }: { project: Project | undefined }) {
   const navigate = useNavigate();
+  const { allProjects } = usePortfolio();
   const { t, ui, rtl, dir, num, search, latinSide } = useLang();
   const touch = useRef<{ x: number; y: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -179,16 +174,12 @@ export function ProjectModal({ project }: { project: Project | undefined }) {
                     </dl>
                   </div>
                 </div>
-                {shown.caseStudy ? <Study project={shown} /> : <>
-                  <div className="mt-12 flex flex-wrap justify-center gap-4 sm:gap-6">
-                    {shown.kind === "motion" && shown.video ? (
-                      <video key={shown.slug} controls playsInline preload="none" poster={shown.shots[0]?.src} className="max-h-[80vh] w-auto max-w-full bg-art">
-                        <source src={shown.video} type="video/mp4" />
-                      </video>
-                    ) : shown.shots.map((s) => <img key={s.src} src={s.src} width={s.w} height={s.h} alt={t(s.alt)} loading="lazy" decoding="async" className="h-auto max-h-[85vh] w-auto max-w-full bg-art" />)}
-                  </div>
-                  {shown.kind === "motion" && !shown.video && <p className="mt-5 text-center text-sm text-muted-foreground">{ui.stillNote}</p>}
-                </>}
+                {shown.caseStudy && <Study project={shown} />}
+                <div className="mt-12 flex flex-wrap justify-center gap-4 sm:gap-6">
+                  {shown.video && !shown.shots.some(s => s.src === shown.video) && <ProjectMedia shot={{ src: shown.video, type: "video", w: 1600, h: 900, alt: shown.title, ...(shown.cover || shown.shots[0]?.poster || shown.shots[0]?.src ? {poster: shown.cover || shown.shots[0]?.poster || shown.shots[0]!.src} : {}) }} />}
+                  {shown.shots.filter((s, i) => !shown.caseStudy || s.type === "video" || s.type === "embed" || ![...shown.caseStudy.cover, ...shown.caseStudy.sections.flatMap(part => part.shots ?? [])].includes(i)).map(s => <ProjectMedia key={s.src} shot={s} />)}
+                </div>
+                {shown.kind === "motion" && !shown.video && !shown.shots.some(s => s.type === "video" || s.type === "embed") && <p className="mt-5 text-center text-sm text-muted-foreground">{ui.stillNote}</p>}
                 <nav aria-label={ui.othersAria} className="mt-14 grid grid-cols-2 gap-4 border-t border-border pt-6 text-sm">
                   {prev ? <Link to="/" search={search(prev.slug)} resetScroll={false} className="group flex items-center gap-3 transition-colors hover:text-primary-text">
                     <PrevArrow className="size-4 shrink-0" /><span className="min-w-0"><span className="block text-xs text-muted-foreground">{ui.prev}</span><span className="block truncate font-bold">{t(prev.title)}</span></span>

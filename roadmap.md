@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Inspect five CSV schemas and verify browser CORS.
+- [ ] Connect Sheets content, ordering and published status with 60-second cache and fallback.
+- [ ] Verify dynamic modals, local/Cloudinary images, video handling and tests.
+- [ ] Verify the production Vercel site — waiting on its exact URL and deployment of these changes.
+
 - [x] Verify mobile spacing without removing parallax.
 - [x] Verify identity and Monami case studies and three languages.
 - [x] Verify download of the owner’s Akrami CV 2025 PDF.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parallaxShift } from "@/components/site/scroll";
 import { resolveLang } from "@/data/i18n";
-import { allProjects } from "@/data/portfolio";
+import { allProjects } from "@/data/portfolio-local";
 
 describe("Portfolio behaviour", () => {
   it("keeps parallax inside the section gap on a narrow phone without disabling it", () => {

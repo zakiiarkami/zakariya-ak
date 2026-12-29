@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { heroWords, profile } from "@/data/portfolio";
+import { heroWords } from "@/data/portfolio";
+import { usePortfolio } from "./portfolio-context";
 import { Magnetic } from "./fx";
 import { startField } from "./hero-field";
 import { useLang } from "./lang";
@@ -15,6 +16,7 @@ export function Hero() {
   const reduced = useReducedMotion();
   const { scrollToId } = useSiteScroll();
   const { lang, rtl, t, ui } = useLang();
+  const { profile } = usePortfolio();
   const words = heroWords.map(t);
   const Arrow = rtl ? ArrowLeft : ArrowRight;
 
@@ -23,7 +25,7 @@ export function Hero() {
     const title = titleRef.current;
     if (!canvas || !title) return;
     return startField(canvas, title, () => setFormed(true), Boolean(reduced));
-  }, [reduced, lang]);
+  }, [reduced, lang, profile.name]);
 
   // Never leave the name hidden if the canvas could not run.
   useEffect(() => {

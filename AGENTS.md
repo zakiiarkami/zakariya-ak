@@ -31,7 +31,8 @@ use the editor.
 
 ## Project rules
 
-- Portfolio content lives in `src/data/portfolio.ts`; shared interface translations live in `src/data/i18n.ts`, selected by the optional `lang` search param and `LangProvider`. All project links preserve language. Why: content edits stay separate from layouts and language links also work on static hosts.
+- Portfolio content loads from public Sheets CSV through `src/data/portfolio.ts` and TanStack Query with a 60-second cache; `portfolio-local.ts` is the offline fallback and case-study/translation supplement. Use `PortfolioProvider` for all live content, never mutable global exports. Why: one consistent dataset refreshes on SPA hosts without server routes.
+- Shared interface translations live in `src/data/i18n.ts`; selected by the optional `lang` search param and `LangProvider`. All project links preserve language. Why: content edits stay separate from layouts and language links also work on static hosts.
 - Fonts and media are plain files under `public/fonts` and `public/work`, not CDN asset pointers. Why: the owner will also host the site on other servers, where Lovable asset URLs do not resolve.
 - The page is one right-to-left horizontal row (`src/components/site/scroll.tsx`); scroll-linked effects subscribe through `useScrollFrame`, not window scroll. Why: the window itself never scrolls.
 - A project opens as an overlay driven by the `project` search param on `/`. Why: every project needs a shareable link without leaving the page.

@@ -2,16 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Download, Mail, Phone, Play, Send } from "lucide-react";
 import {
-  categories,
-  graphicProjects,
-  motionProjects,
-  profile,
-  timeline,
   type Project,
   type Shot,
 } from "@/data/portfolio";
 import { CountUp, Magnetic, SpinBadge, Tilt, Words } from "./fx";
 import { useLang } from "./lang";
+import { usePortfolio } from "./portfolio-context";
+import { imageSources } from "./project-media";
 import { MaskLine, Parallax, Rise, Unveil, useSiteScroll } from "./scroll";
 
 // --H is the height of a project's artwork row and --g the gap between stacked images.
@@ -23,6 +20,7 @@ const giant = "text-[clamp(3.6rem,15vw,15rem)] leading-[1.05] font-extrabold tra
 function Art({ shot, rows, eager = false }: { shot: Shot; rows: number; eager?: boolean }) {
   const { t } = useLang();
   const ratio = shot.w / shot.h;
+  const preview = shot.type === "video" || shot.type === "embed" ? shot.poster : shot.src;
   return (
     <div
       className="overflow-hidden bg-art"
@@ -31,9 +29,9 @@ function Art({ shot, rows, eager = false }: { shot: Shot; rows: number; eager?: 
         aspectRatio: `${shot.w} / ${shot.h}`,
       }}
     >
-      <img
-        src={shot.src}
-        {...(shot.sm ? { srcSet: `${shot.sm} ${Math.floor(shot.w / 2)}w, ${shot.src} ${shot.w}w` } : {})}
+      {preview ? <img
+        src={preview}
+        srcSet={shot.type === "video" || shot.type === "embed" ? undefined : imageSources(shot)}
         sizes={`(max-width: 640px) 84vw, ${Math.round((54 / rows) * ratio)}vh`}
         width={shot.w}
         height={shot.h}
@@ -41,7 +39,7 @@ function Art({ shot, rows, eager = false }: { shot: Shot; rows: number; eager?: 
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-      />
+      /> : <span className="flex size-full items-center justify-center"><Play aria-hidden className="size-8 text-primary-text" /></span>}
     </div>
   );
 }
@@ -94,7 +92,7 @@ function ProjectBlock({ project }: { project: Project }) {
               >
                 {column.map((i) => {
                   const s = project.shots[i];
-                  return s ? <Art key={i} shot={s} rows={column.length} /> : null;
+                  return s ? <Art key={i} shot={i === 0 && project.cover ? { src: project.cover, w: s.w, h: s.h, alt: s.alt, type: "image" } : s} rows={column.length} /> : null;
                 })}
               </div>
             </Unveil>
@@ -116,6 +114,7 @@ function ProjectBlock({ project }: { project: Project }) {
 
 export function About() {
   const { t, ui } = useLang();
+  const { profile, timeline } = usePortfolio();
   return (
     <section id="about" aria-labelledby="about-title" className={sectionClass}>
       <div className="flex w-[84vw] shrink-0 flex-col justify-center gap-[3vh] sm:w-[40vw]">
@@ -188,6 +187,7 @@ export function About() {
 export function Graphic() {
   const { scrollToId } = useSiteScroll();
   const { t, ui, num, latinSide } = useLang();
+  const { categories, graphicProjects } = usePortfolio();
   return (
     <section id="graphic" aria-labelledby="graphic-title" className={sectionClass}>
       <div className="flex w-[84vw] shrink-0 flex-col justify-center gap-[4vh] sm:w-[52vw]">
@@ -256,7 +256,7 @@ export function Graphic() {
 
 function MotionCard({ project }: { project: Project }) {
   const { t, ui, search } = useLang();
-  const cover = project.shots[0];
+  const cover = project.cover ? { ...(project.shots[0] ?? { w: 1600, h: 900, alt: project.title }), src: project.cover, type: "image" as const } : project.shots.find(s => s.type !== "video" && s.type !== "embed") ?? project.shots[0];
   if (!cover) return null;
   return (
     <article className="flex shrink-0 flex-col justify-center gap-[2.4vh]">
@@ -297,6 +297,7 @@ function MotionCard({ project }: { project: Project }) {
 
 export function MotionWork() {
   const { ui } = useLang();
+  const { motionProjects } = usePortfolio();
   return (
     <section id="motion" aria-labelledby="motion-title" className={sectionClass}>
       <div className="flex w-[84vw] shrink-0 flex-col justify-center gap-[4vh] sm:w-[48vw]">
@@ -327,6 +328,7 @@ export function MotionWork() {
 export function Contact() {
   const { scrollToId } = useSiteScroll();
   const { ui, latinSide } = useLang();
+  const { profile } = usePortfolio();
   return (
     <section
       id="contact"
