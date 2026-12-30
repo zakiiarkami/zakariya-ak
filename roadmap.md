@@ -3,7 +3,7 @@
 - [x] Inspect five CSV schemas and verify browser CORS.
 - [ ] Connect Sheets content, ordering and published status with 60-second cache and fallback.
 - [ ] Verify dynamic modals, local/Cloudinary images, video handling and tests.
-- [ ] Verify the production Vercel site — waiting on its exact URL and deployment of these changes.
+- [ ] Verify the production Vercel site — https://zakariya-ak.vercel.app/; inspect now, final verification waits on deployment of these changes.
 
 - [x] Verify mobile spacing without removing parallax.
 - [x] Verify identity and Monami case studies and three languages.

@@ -134,6 +134,10 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
     el.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", notify);
+    // Sheet refreshes can add or remove projects, which changes the row width without a resize.
+    const resizeObserver = new ResizeObserver(notify);
+    resizeObserver.observe(el);
+    if (el.firstElementChild) resizeObserver.observe(el.firstElementChild);
     notify();
     return () => {
       cancelAnimationFrame(s.raf);
@@ -141,6 +145,7 @@ export function HorizontalScroller({ children, chrome }: { children: ReactNode; 
       el.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", notify);
+      resizeObserver.disconnect();
     };
   }, [progress, reduced, rtl]);
 

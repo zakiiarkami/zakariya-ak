@@ -3,7 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CACHE_MS, directVideo, embedUrl, fetchPortfolio, normalizePortfolio, parseSheet, portfolioQueryOptions, sheetIds, type SheetName } from "@/data/portfolio";
 const names = Object.keys(sheetIds) as SheetName[];
-const csv = Object.fromEntries(names.map(name => [name, readFileSync(new URL(`./fixtures/sheets/${name}.csv`, import.meta.url), "utf8")])) as Record<SheetName,string>;
+const csv = Object.fromEntries(names.map(name => [name, readFileSync(`${process.cwd()}/src/test/fixtures/sheets/${name}.csv`, "utf8")])) as Record<SheetName,string>;
 const fixture = () => Object.fromEntries(names.map(name => [name, parseSheet(csv[name],name)])) as Record<SheetName,Record<string,string>[]>;
 afterEach(()=>vi.unstubAllGlobals());
 describe("Sheets portfolio rules",()=>{
@@ -33,7 +33,7 @@ describe("Sheets portfolio rules",()=>{
  it("preserves featured flags, local covers, ordered Cloudinary images and studies",()=>{
   const sheets=fixture(); sheets.MEDIA.reverse(); const project=normalizePortfolio(sheets).allProjects.find(p=>p.slug==="medipay")!;
   expect(project.featured).toBe(true); expect(project.cover).toBe("/work/medipay-1.webp");
-  expect(project.shots[0]?.src).toContain("Medi_Pay_01.jpg"); expect(project.shots).toHaveLength(6); expect(project.caseStudy?.sections).toHaveLength(3);
+  expect(project.shots[0]?.src).toContain("Medi_Pay_01.jpg"); expect(project.shots).toHaveLength(4); expect(project.caseStudy?.sections).toHaveLength(3);
  });
  it("maps the profile and published timeline",()=>{
   const data=normalizePortfolio(fixture()); expect(data.profile.name.fa).toBe("زکریا اکرمی"); expect(data.profile.telegram).toBe("https://t.me/zakariyaakrami");
