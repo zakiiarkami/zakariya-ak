@@ -1,10 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Download, Mail, Phone, Play, Send } from "lucide-react";
-import {
-  type Project,
-  type Shot,
-} from "@/data/portfolio";
+import { type Project, type Shot } from "@/data/portfolio";
 import { CountUp, Magnetic, SpinBadge, Tilt, Words } from "./fx";
 import { useLang } from "./lang";
 import { usePortfolio } from "./portfolio-context";
@@ -29,17 +26,23 @@ function Art({ shot, rows, eager = false }: { shot: Shot; rows: number; eager?: 
         aspectRatio: `${shot.w} / ${shot.h}`,
       }}
     >
-      {preview ? <img
-        src={preview}
-        srcSet={shot.type === "video" || shot.type === "embed" ? undefined : imageSources(shot)}
-        sizes={`(max-width: 640px) 84vw, ${Math.round((54 / rows) * ratio)}vh`}
-        width={shot.w}
-        height={shot.h}
-        alt={t(shot.alt)}
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-      /> : <span className="flex size-full items-center justify-center"><Play aria-hidden className="size-8 text-primary-text" /></span>}
+      {preview ? (
+        <img
+          src={preview}
+          srcSet={shot.type === "video" || shot.type === "embed" ? undefined : imageSources(shot)}
+          sizes={`(max-width: 640px) 84vw, ${Math.round((54 / rows) * ratio)}vh`}
+          width={shot.w}
+          height={shot.h}
+          alt={t(shot.alt)}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+      ) : (
+        <span className="flex size-full items-center justify-center">
+          <Play aria-hidden className="size-8 text-primary-text" />
+        </span>
+      )}
     </div>
   );
 }
@@ -50,11 +53,17 @@ function ProjectHeader({ project }: { project: Project }) {
     <Rise>
       <header className="flex items-end justify-between gap-10 border-b border-border pb-[1.4vh]">
         <div className="flex items-baseline gap-4">
-          <span dir="ltr" className="text-[clamp(1.6rem,4.6vh,3rem)] font-light text-muted-foreground tabular-nums">
+          <span
+            dir="ltr"
+            className="text-[clamp(1.6rem,4.6vh,3rem)] font-light text-muted-foreground tabular-nums"
+          >
             {project.index}
           </span>
           <div>
-            <h4 dir="ltr" className={`${latinSide} text-[clamp(1.05rem,2.8vh,1.75rem)] leading-tight font-bold`}>
+            <h4
+              dir="ltr"
+              className={`${latinSide} text-[clamp(1.05rem,2.8vh,1.75rem)] leading-tight font-bold`}
+            >
               {project.name}
             </h4>
             <p className="text-xs text-muted-foreground">{t(project.category)}</p>
@@ -92,7 +101,17 @@ function ProjectBlock({ project }: { project: Project }) {
               >
                 {column.map((i) => {
                   const s = project.shots[i];
-                  return s ? <Art key={i} shot={i === 0 && project.cover ? { src: project.cover, w: s.w, h: s.h, alt: s.alt, type: "image" } : s} rows={column.length} /> : null;
+                  return s ? (
+                    <Art
+                      key={i}
+                      shot={
+                        i === 0 && project.cover
+                          ? { src: project.cover, w: s.w, h: s.h, alt: s.alt, type: "image" }
+                          : s
+                      }
+                      rows={column.length}
+                    />
+                  ) : null;
                 })}
               </div>
             </Unveil>
@@ -135,7 +154,10 @@ export function About() {
               className="aspect-square h-[18vh] w-auto object-cover grayscale transition duration-700 hover:grayscale-0 sm:h-[24vh]"
             />
           </Unveil>
-          <h2 id="about-title" className="text-[clamp(1.8rem,5.5vh,3.6rem)] leading-[1.25] font-extrabold">
+          <h2
+            id="about-title"
+            className="text-[clamp(1.8rem,5.5vh,3.6rem)] leading-[1.25] font-extrabold"
+          >
             <MaskLine>{ui.aboutLines[0]}</MaskLine>
             <MaskLine delay={0.1}>{ui.aboutLines[1]}</MaskLine>
           </h2>
@@ -152,7 +174,10 @@ export function About() {
             <Rise delay={gi * 0.08}>
               <div className="flex items-baseline justify-between">
                 <h3 className="text-[clamp(1.1rem,3vh,1.6rem)] font-bold">{t(group.title)}</h3>
-                <span dir="ltr" className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
+                <span
+                  dir="ltr"
+                  className="text-xs tracking-[0.2em] text-muted-foreground uppercase"
+                >
                   {group.titleEn}
                 </span>
               </div>
@@ -171,8 +196,12 @@ export function About() {
                     delay={0.1 + i * 0.08}
                     className="grid grid-cols-[auto_minmax(0,1fr)] gap-5 transition-transform duration-500 hover:-translate-x-1.5 rtl:hover:-translate-x-1.5"
                   >
-                    <span className="text-[clamp(0.85rem,2vh,1.05rem)] text-primary-text tabular-nums">{t(item.year)}</span>
-                    <span className="text-[clamp(0.85rem,2vh,1.05rem)] leading-relaxed">{t(item.text)}</span>
+                    <span className="text-[clamp(0.85rem,2vh,1.05rem)] text-primary-text tabular-nums">
+                      {t(item.year)}
+                    </span>
+                    <span className="text-[clamp(0.85rem,2vh,1.05rem)] leading-relaxed">
+                      {t(item.text)}
+                    </span>
                   </Rise>
                 </li>
               ))}
@@ -223,7 +252,11 @@ export function Graphic() {
       </div>
 
       {categories.map((c) => (
-        <div key={c.id} id={`cat-${c.id}`} className="flex h-full shrink-0 items-center gap-[9vw] sm:gap-[6vw]">
+        <div
+          key={c.id}
+          id={`cat-${c.id}`}
+          className="flex h-full shrink-0 items-center gap-[9vw] sm:gap-[6vw]"
+        >
           <div className="flex w-[60vw] shrink-0 flex-col justify-center sm:w-[19vw]">
             <MaskLine>
               <span
@@ -234,9 +267,14 @@ export function Graphic() {
               </span>
             </MaskLine>
             <Rise delay={0.1}>
-              <h3 className="mt-[1vh] text-[clamp(1.3rem,3.8vh,2.4rem)] leading-tight font-extrabold">{t(c.title)}</h3>
+              <h3 className="mt-[1vh] text-[clamp(1.3rem,3.8vh,2.4rem)] leading-tight font-extrabold">
+                {t(c.title)}
+              </h3>
               {c.title.en !== t(c.title) && (
-                <p dir="ltr" className={`mt-2 ${latinSide} text-xs tracking-[0.2em] text-primary-text uppercase`}>
+                <p
+                  dir="ltr"
+                  className={`mt-2 ${latinSide} text-xs tracking-[0.2em] text-primary-text uppercase`}
+                >
                   {c.title.en}
                 </p>
               )}
@@ -256,7 +294,13 @@ export function Graphic() {
 
 function MotionCard({ project }: { project: Project }) {
   const { t, ui, search } = useLang();
-  const cover = project.cover ? { ...(project.shots[0] ?? { w: 1600, h: 900, alt: project.title }), src: project.cover, type: "image" as const } : project.shots.find(s => s.type !== "video" && s.type !== "embed") ?? project.shots[0];
+  const cover = project.cover
+    ? {
+        ...(project.shots[0] ?? { w: 1600, h: 900, alt: project.title }),
+        src: project.cover,
+        type: "image" as const,
+      }
+    : (project.shots.find((s) => s.type !== "video" && s.type !== "embed") ?? project.shots[0]);
   if (!cover) return null;
   return (
     <article className="flex shrink-0 flex-col justify-center gap-[2.4vh]">
@@ -337,7 +381,10 @@ export function Contact() {
     >
       <div className="flex flex-1 flex-col justify-center gap-[3.5vh]">
         <Rise>
-          <p dir="ltr" className={`${latinSide} text-xs tracking-[0.25em] text-primary-text uppercase`}>
+          <p
+            dir="ltr"
+            className={`${latinSide} text-xs tracking-[0.25em] text-primary-text uppercase`}
+          >
             Have an idea? Let&apos;s create something.
           </p>
         </Rise>
@@ -378,22 +425,22 @@ export function Contact() {
             </Magnetic>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-10">
-          <a
-            href={profile.phoneHref}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base"
-          >
-            <Phone className="size-4 text-primary-text" />
-            <span dir="ltr" className="tabular-nums">
-              {profile.phoneLabel}
-            </span>
-          </a>
-          <a
-            href={`mailto:${profile.email}`}
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base"
-          >
-            <Mail className="size-4 text-primary-text" />
-            <span dir="ltr">{profile.email}</span>
-          </a>
+            <a
+              href={profile.phoneHref}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base"
+            >
+              <Phone className="size-4 text-primary-text" />
+              <span dir="ltr" className="tabular-nums">
+                {profile.phoneLabel}
+              </span>
+            </a>
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:text-base"
+            >
+              <Mail className="size-4 text-primary-text" />
+              <span dir="ltr">{profile.email}</span>
+            </a>
           </div>
         </Rise>
       </div>
@@ -403,7 +450,11 @@ export function Contact() {
       />
       <footer className="flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
         <span dir="ltr">{profile.nameEn} — 2026</span>
-        <button type="button" onClick={() => scrollToId("hero")} className="transition-colors hover:text-foreground">
+        <button
+          type="button"
+          onClick={() => scrollToId("hero")}
+          className="transition-colors hover:text-foreground"
+        >
           {ui.backToStart}
         </button>
       </footer>
